@@ -73,6 +73,7 @@ header{padding:34px 4px 26px;text-align:center;color:var(--green)}.mark{width:54
  $('readCheck').addEventListener('change',e=>{const s=load();if(!s.current)return;s.current.read=e.target.checked;const item=s.history.find(x=>x.date===s.current.date&&x.page===s.current.page);if(item)item.read=e.target.checked;save(s);render();if(e.target.checked)loadPageSummary(s.current.page);else $('insight').classList.remove('show')});
  $('reset').addEventListener('click',()=>{if(confirm('Padam semua sejarah dan mula semula?')){localStorage.removeItem(KEY);render()}});
  render();
+ const saved=load();if(saved.current&&saved.current.read)loadPageSummary(saved.current.page);
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
 </script></body></html>
