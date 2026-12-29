@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173f35">
+<meta name="description" content="Satu hari, satu muka surat al-Quran.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<title>Quran Daily</title>
+<style>
+:root{color-scheme:light;--green:#173f35;--green2:#245b4b;--cream:#f5f3eb;--ink:#20342d;--muted:#718078;--line:#e3e7df}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{width:min(100% - 32px,480px);margin:0 auto;padding:env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom))}
+header{padding:34px 4px 26px;text-align:center;color:var(--green)}.mark{width:54px;height:54px;margin:0 auto 12px;border-radius:18px;background:var(--green);display:grid;place-items:center;color:#f8f4e8;font-size:27px}h1{font-size:25px;letter-spacing:-.6px;margin:0;font-weight:750}.tagline{font-size:13px;color:var(--muted);margin:7px 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:25px 22px;box-shadow:0 8px 30px #183b2a0b}.eyebrow{text-transform:uppercase;letter-spacing:1.6px;font-size:10px;font-weight:750;color:var(--muted);text-align:center}.page{font-size:76px;line-height:1.08;font-weight:750;letter-spacing:-4px;text-align:center;color:var(--green);margin:10px 0 2px;font-variant-numeric:tabular-nums}.page-label{text-align:center;color:var(--muted);font-size:13px;margin-bottom:22px}.primary{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:15px 18px;border-radius:14px;background:var(--green);color:#fff;text-decoration:none;font-weight:700;font-size:15px}.primary:active{transform:scale(.99)}.read{display:flex;align-items:center;justify-content:center;gap:8px;margin:17px auto 0;font-size:13px;color:var(--green2);font-weight:650}.read input{accent-color:var(--green);width:17px;height:17px}
+.note{text-align:center;color:var(--muted);font-size:12px;line-height:1.6;margin:16px 8px 0}.section{margin-top:24px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 3px 12px}.section h2{font-size:15px;margin:0}.count{font-size:11px;color:var(--muted)}.history{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}.history-row{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line);font-size:13px}.history-row:last-child{border:0}.history-page{font-weight:700;color:var(--green)}.history-date{color:var(--muted);font-size:11px;margin-top:3px}.status{font-size:10px;border-radius:20px;padding:5px 9px;background:#eef4ef;color:var(--green2)}.status.done{background:#e9f1e9}.empty{text-align:center;padding:22px;color:var(--muted);font-size:12px}.footer{text-align:center;font-size:11px;color:#89958d;padding:24px 12px 4px}.reset{display:block;margin:15px auto 0;border:0;background:none;color:#8b948e;font:inherit;font-size:11px;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body><main>
+<header><div class="mark" aria-hidden="true">۞</div><h1>Quran Daily</h1><p class="tagline">Satu hari, satu muka surat.</p></header>
+<section class="card" aria-label="Bacaan hari ini"><div class="eyebrow">Bacaan hari ini</div><div class="page" id="page">—</div><div class="page-label">Muka surat al-Quran</div><a class="primary" id="readLink" href="#" target="_blank" rel="noopener">Baca Sekarang <span aria-hidden="true">↗</span></a><label class="read"><input type="checkbox" id="readCheck"> Saya sudah selesai membaca</label></section>
+<p class="note">Satu hari, satu muka surat.<br>Istiqamah lebih utama.</p>
+<section class="section"><div class="section-head"><h2>Sejarah bacaan</h2><span class="count" id="count">0 muka surat</span></div><div class="history" id="history"><div class="empty">Sejarah bacaan akan dipaparkan di sini.</div></div><button class="reset" id="reset" type="button">Padam semua sejarah pada peranti ini</button></section>
+<div class="footer">Rekod disimpan pada peranti ini sahaja.</div>
+</main>
+<script>
+(function(){
+ const KEY='quranDaily.v1', TOTAL=604;
+ const $=id=>document.getElementById(id);
+ const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{used:[],history:[],current:null}}catch(e){return {used:[],history:[],current:null}}};
+ const save=s=>localStorage.setItem(KEY,JSON.stringify(s));
+ function choose(s){
+   let pool=[];for(let n=1;n<=TOTAL;n++)if(!s.used.includes(n))pool.push(n);
+   if(!pool.length){s.used=[];pool=Array.from({length:TOTAL},(_,i)=>i+1)}
+   const page=pool[Math.floor(Math.random()*pool.length)];
+   s.used.push(page);s.current={date:today(),page,read:false};
+   s.history.unshift({date:today(),page,read:false});save(s);return s;
+ }
+ function render(){
+   let s=load();
+   if(!s.current||s.current.date!==today())s=choose(s);
+   $('page').textContent=s.current.page;
+   $('readLink').href='https://quran.com/page/'+s.current.page;
+   $('readCheck').checked=!!s.current.read;
+   $('count').textContent=s.history.length+' muka surat';
+   const list=$('history');
+   if(!s.history.length){list.innerHTML='<div class="empty">Sejarah bacaan akan dipaparkan di sini.</div>';return}
+   list.innerHTML=s.history.slice(0,30).map(item=>'<div class="history-row"><div><div class="history-page">Muka surat '+item.page+'</div><div class="history-date">'+formatDate(item.date)+'</div></div><span class="status '+(item.read?'done':'')+'">'+(item.read?'Selesai':'Dipilih')+'</span></div>').join('');
+ }
+ function formatDate(value){const [y,m,d]=value.split('-').map(Number);return new Intl.DateTimeFormat('ms-MY',{day:'numeric',month:'short',year:'numeric'}).format(new Date(y,m-1,d))}
+ $('readCheck').addEventListener('change',e=>{const s=load();if(!s.current)return;s.current.read=e.target.checked;const item=s.history.find(x=>x.date===s.current.date&&x.page===s.current.page);if(item)item.read=e.target.checked;save(s);render()});
+ $('reset').addEventListener('click',()=>{if(confirm('Padam semua sejarah dan mula semula?')){localStorage.removeItem(KEY);render()}});
+ render();
+ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script></body></html>
