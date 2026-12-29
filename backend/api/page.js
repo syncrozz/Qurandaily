@@ -1,6 +1,7 @@
 const { json, qf } = require("./_qf");
 
 const DEFAULT_TAFSIR_ID = 169;
+const DEFAULT_TRANSLATION_ID = 39;
 
 module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return json(res, 204, {});
@@ -20,6 +21,8 @@ module.exports = async function handler(req, res) {
     const params = new URLSearchParams({
       language: "ms",
       words: "false",
+      translations: String(DEFAULT_TRANSLATION_ID),
+      translation_fields: "text",
       tafsirs: String(tafsirId),
       tafsir_fields: "resource_id,text",
       fields: "chapter_id,verse_number,verse_key",
