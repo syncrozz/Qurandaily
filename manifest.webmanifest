@@ -1,0 +1,19 @@
+{
+  "name": "Quran Daily",
+  "short_name": "Quran Daily",
+  "description": "Satu hari, satu muka surat al-Quran.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f3eb",
+  "theme_color": "#173f35",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
