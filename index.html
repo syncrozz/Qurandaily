@@ -56,7 +56,7 @@ header{padding:34px 4px 26px;text-align:center;color:var(--green)}.mark{width:54
    if(!item||typeof item.summary!=='string'||!Array.isArray(item.lessons)||item.lessons.length!==3)return false;
    content.hidden=false;notice.hidden=true;summary.textContent=item.summary;lessons.innerHTML='';
    item.lessons.forEach(text=>{const li=document.createElement('li');li.textContent=text;lessons.appendChild(li)});
-   source.textContent='Rumusan panduan dijana berdasarkan teks Tafsir Ibn Kathir (Abridged), halaman '+page. ' Bukan petikan rasmi tafsir.';
+   source.textContent='Rumusan panduan dijana berdasarkan teks Tafsir Ibn Kathir (Abridged), halaman '+page+'. Bukan petikan rasmi tafsir.';
    return true;
  }
  function renderCuratedSummary(page){
