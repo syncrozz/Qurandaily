@@ -51,6 +51,14 @@ header{padding:34px 4px 26px;text-align:center;color:var(--green)}.mark{width:54
    list.innerHTML=s.history.slice(0,30).map(item=>'<div class="history-row"><div><div class="history-page">Muka surat '+item.page+'</div><div class="history-date">'+formatDate(item.date)+'</div></div><span class="status '+(item.read?'done':'')+'">'+(item.read?'Selesai':'Dipilih')+'</span></div>').join('');
  }
  function formatDate(value){const [y,m,d]=value.split('-').map(Number);return new Intl.DateTimeFormat('ms-MY',{day:'numeric',month:'short',year:'numeric'}).format(new Date(y,m-1,d))}
+ function renderSummaryData(item,page){
+   const content=$('summaryContent'),notice=$('summaryNotice'),summary=$('summaryText'),lessons=$('lessonList'),source=$('summarySource');
+   if(!item||typeof item.summary!=='string'||!Array.isArray(item.lessons)||item.lessons.length!==3)return false;
+   content.hidden=false;notice.hidden=true;summary.textContent=item.summary;lessons.innerHTML='';
+   item.lessons.forEach(text=>{const li=document.createElement('li');li.textContent=text;lessons.appendChild(li)});
+   source.textContent='Rumusan panduan dijana berdasarkan teks Tafsir Ibn Kathir (Abridged), halaman '+page. ' Bukan petikan rasmi tafsir.';
+   return true;
+ }
  function renderCuratedSummary(page){
    const content=$('summaryContent'),notice=$('summaryNotice'),summary=$('summaryText'),lessons=$('lessonList'),source=$('summarySource');
    const curated={
@@ -78,7 +86,10 @@ header{padding:34px 4px 26px;text-align:center;color:var(--green)}.mark{width:54
    const panel=$('insight'),meta=$('insightMeta'),intro=$('insightIntro'),list=$('verseList'),tafsirBox=$('tafsirText');
    panel.classList.add('show');meta.textContent='Muka surat '+page;intro.textContent='Sedang mendapatkan ayat dan huraian tafsir...';list.innerHTML='';tafsirBox.innerHTML='';
    try{
-     const response=await fetch('https://quran-daily-api.vercel.app/api/page?page='+page+'&tafsir_id=169');
+     const cacheKey='quranDaily.summary.v1.'+page;
+     let cachedSummary=null;
+     try{cachedSummary=JSON.parse(localStorage.getItem(cacheKey)||'null')}catch(e){}
+     const response=await fetch('https://quran-daily-api.vercel.app/api/page?page='+page+'&tafsir_id=169&summary='+(cachedSummary?'0':'1'));
      if(!response.ok)throw new Error('API '+response.status);
      const data=await response.json(),verses=data.verses||[];
      if(!verses.length)throw new Error('Tiada ayat diterima');
@@ -86,7 +97,18 @@ header{padding:34px 4px 26px;text-align:center;color:var(--green)}.mark{width:54
      await Promise.all(chapterIds.map(async id=>{try{const r=await fetch('https://api.quran.com/api/v4/chapters/'+id+'?language=ms');if(r.ok){const j=await r.json();names[id]=j.chapter.name||j.chapter.name_simple||('Surah '+id)}}catch(e){names[id]='Surah '+id}}));
      const range=chapterIds.map(id=>{const group=verses.filter(v=>v.chapter_id===id);return (names[id]||('Surah '+id))+' ('+group[0].verse_number+'–'+group[group.length-1].verse_number+')'}).join('; ');
      meta.textContent=range+' · '+verses.length+' ayat';
-     renderCuratedSummary(page);
+     if(cachedSummary){
+       renderSummaryData(cachedSummary,page);
+     }else if(data.summary&&renderSummaryData(data.summary,page)){
+       try{localStorage.setItem(cacheKey,JSON.stringify(data.summary))}catch(e){}
+     }else{
+       renderCuratedSummary(page);
+       if(data.summary_status==='not_configured'&&page!==581){
+         $('summaryNotice').textContent='Rumusan automatik belum diaktifkan. Sila lengkapkan konfigurasi enjin rumusan AI.';
+       }else if(data.summary_status==='generation_failed'&&page!==581){
+         $('summaryNotice').textContent='Rumusan belum dapat dijana sekarang. Sila cuba lagi sebentar atau rujuk teks tafsir di bawah.';
+       }
+     }
      intro.textContent='Halaman ini mengandungi '+verses.length+' ayat. Huraian tafsir dan terjemahan dipaparkan daripada sumber yang dipilih.';
      let tafsirCount=0;
      verses.forEach(v=>{
